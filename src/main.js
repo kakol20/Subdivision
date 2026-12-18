@@ -35,18 +35,19 @@ function setup() {
 function draw() {
 	if (state === 'start') {
 		background(28);
-		console.log(state);
+
+		drawOriginal();
 
 		state = 'idle';
 	}
 }
 
 function split() {
-	state = 'split';
+	// state = 'split';
 }
 
 function average() {
-	state = 'average';
+	// state = 'average';
 }
 
 function generateShape(count, center, minRadius, maxRadius) {
@@ -64,5 +65,27 @@ function generateShape(count, center, minRadius, maxRadius) {
 			center.x + Math.cos(angle) * radius,
 			center.y + Math.sin(angle) * radius
 		));
+	}
+}
+
+function drawOriginal() {
+	stroke('#fdff64');
+	strokeWeight(4);
+
+	for (let i = 0; i < originalPoints.length; ++i) {
+		const next = (i + 1) % originalPoints.length;
+		line(
+			originalPoints[i].x, originalPoints[i].y,
+			originalPoints[next].x, originalPoints[next].y
+		);
+	}
+
+	ellipseMode(RADIUS);
+	fill('#fdff64');
+	strokeWeight(2);
+	stroke(0);
+
+	for (let i = 0; i < originalPoints.length; ++i) {
+		circle(originalPoints[i].x, originalPoints[i].y, 8);
 	}
 }
