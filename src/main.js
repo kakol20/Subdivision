@@ -3,11 +3,13 @@ let state = 'start';
 let weightsInput;
 
 const points = [];
+const newPoints = [];
 const originalPoints = [];
 const weights = [];
 
 function setup() {
 	createCanvas(windowWidth, windowHeight);
+	strokeJoin(ROUND);
 
 	let yLevel = 10;
 
@@ -38,8 +40,12 @@ function setup() {
 	console.log(points);
 	weights.splice(0, weights.length, ...(weightsInput.value().split(',').map(Number)));
 	console.log(weights);
+
+	newPoints.splice(0, newPoints.length, ...points);
 }
 
+let transitionStart = 0;
+let transitionEnd = 0;
 function draw() {
 	if (state === 'start') {
 		background(28);
@@ -48,6 +54,21 @@ function draw() {
 		drawOriginal();
 
 		state = 'idle';
+	} else if (state === 'transitionStart') {
+		transitionStart = Date.now();
+		transitionEnd = transitionStart + 1000;
+
+		// console.log(transitionStart, transitionEnd);
+		state = 'transition';
+	} else if (state === 'transition') {
+		background(28);
+		drawPoints(transitionStart, transitionEnd);
+		drawOriginal();
+
+		if (Date.now() >= transitionEnd) {
+			state = 'idle';
+			points.splice(0, points.length, ...newPoints);
+		}
 	}
 }
 
@@ -58,6 +79,7 @@ function splitSolo() {
 
 function split() {
 	// state = 'split';
+	points.splice(0, points.length, ...newPoints);
 	const length = points.length;
 	for (let i = length - 1; i >= 0; --i) {
 		const current = points[i];
@@ -70,7 +92,7 @@ function split() {
 }
 
 function averageSolo() {
-	state = 'start';
+	state = 'transitionStart';
 	average();
 }
 
@@ -93,11 +115,11 @@ function average() {
 		sum.div(weightsSum);
 		replace.push(sum.copy());
 	}
-	points.splice(0, points.length, ...replace);
+	newPoints.splice(0, newPoints.length, ...replace);
 }
 
 function subdivide() {
-	state = 'start';
+	state = 'transitionStart';
 	split();
 	average();
 }
@@ -129,6 +151,7 @@ function generateShape(count, center, minRadius, maxRadius) {
 
 	// console.log(points);
 	originalPoints.splice(0, originalPoints.length, ...points);
+	newPoints.splice(0, newPoints.length, ...points);
 }
 
 function drawOriginal() {
@@ -154,21 +177,31 @@ function drawOriginal() {
 }
 
 function drawPoints(start = 0, end = 0) {
+	let t = 1;
+	if (start > 0) {
+		const current = Date.now();
+
+		t = (current - start) / (end - start);
+
+		t = t > 1 ? 1 : t;
+	}
+
 	// #ae714f
 	stroke('#ae714f');
 	strokeWeight(2);
 	noFill();
 
-	const transition = [];
-	transition.splice(0, transition.length, ...points); // temporary no transition
+	// const transition = [];
+	// transition.splice(0, transition.length, ...points); // temporary no transition
 
 	beginShape();
-	for (let i = 0; i < transition.length; ++i) {
-		vertex(transition[i].x, transition[i].y);
+	for (let i = 0; i < newPoints.length; ++i) {
+		const visual = p5.Vector.lerp(points[i], newPoints[i], t);
+		vertex(visual.x, visual.y);
 	}
 	endShape(CLOSE);
 }
 
 function posMod(x, n) {
-  return ((x % n) + n) % n;
+	return ((x % n) + n) % n;
 }
