@@ -2,9 +2,6 @@ let state = 'start';
 
 let weightsInput;
 
-// #fdff64
-// #ae714f
-
 const points = [];
 const originalPoints = [];
 const weights = [];
@@ -16,7 +13,7 @@ function setup() {
 
 	let splitButton = createButton('Split');
 	splitButton.position(10, yLevel);
-	splitButton.mousePressed(split);
+	splitButton.mousePressed(splitSolo);
 	yLevel += splitButton.height + 5
 
 	let averageButton = createButton('Average');
@@ -38,6 +35,7 @@ function setup() {
 	resetButton.mousePressed(reset);
 	reset();
 
+	console.log(points);
 	weights.splice(0, weights.length, ...(weightsInput.value().split(',').map(Number)));
 	console.log(weights);
 }
@@ -46,14 +44,29 @@ function draw() {
 	if (state === 'start') {
 		background(28);
 
+		drawPoints();
 		drawOriginal();
 
 		state = 'idle';
 	}
 }
 
+function splitSolo() {
+	state = 'start';
+	split();
+}
+
 function split() {
 	// state = 'split';
+	const length = points.length;
+	for (let i = length - 1; i >= 0; --i) {
+		const current = points[i];
+		const next = points[(i + 1) % length];
+
+		// A.splice(i + 1, 0, (current + next) / 2);
+		points.splice(i + 1, 0, p5.Vector.lerp(current, next, 0.5));
+	}
+	console.log(points);
 }
 
 function average() {
@@ -78,7 +91,6 @@ function reset() {
 
 function generateShape(count, center, minRadius, maxRadius) {
 	points.length = 0;
-	console.log(count, center, minRadius, maxRadius);
 	if (count < 3) throw new Error("A shape needs at least 3 points.");
 	const angleStep = (Math.PI * 2) / count;
 
@@ -99,6 +111,7 @@ function generateShape(count, center, minRadius, maxRadius) {
 }
 
 function drawOriginal() {
+	// #fdff64
 	stroke('#fdff64');
 	strokeWeight(4);
 
@@ -117,5 +130,31 @@ function drawOriginal() {
 
 	for (let i = 0; i < originalPoints.length; ++i) {
 		circle(originalPoints[i].x, originalPoints[i].y, 8);
+	}
+}
+
+function drawPoints(start = 0, end = 0) {
+	// #ae714f
+	stroke('#ae714f');
+	strokeWeight(2);
+
+	const transition = [];
+	transition.splice(0, transition.length, ...points); // temporary no transition
+
+	for (let i = 0; i < transition.length; ++i) {
+		const next = (i + 1) % transition.length;
+		line(
+			transition[i].x, transition[i].y,
+			transition[next].x, transition[next].y
+		);
+	}
+
+	ellipseMode(RADIUS);
+	fill('#ae714f');
+	strokeWeight(2);
+	stroke(0);
+
+	for (let i = 0; i < transition.length; ++i) {
+		circle(transition[i].x, transition[i].y, 7);
 	}
 }
