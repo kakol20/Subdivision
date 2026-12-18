@@ -2,6 +2,12 @@ let state = 'start';
 
 let weightsInput;
 
+// #fdff64
+// #ae714f
+
+const points = [];
+const originalPoints = [];
+
 function setup() {
 	createCanvas(windowWidth, windowHeight);
 
@@ -17,6 +23,13 @@ function setup() {
 
 	weightsInput = createInput('1, 1');
 	weightsInput.position(10, splitButton.height + averageButton.height + 20);
+
+	const maxRadius = (Math.min(width, height) / 2) - 10;
+	const minRadius = maxRadius / 2;
+	generateShape(4, createVector(width / 2, height / 2), minRadius, maxRadius);
+	console.log(points);
+	originalPoints.splice(0, originalPoints.length, ...points);
+	console.log(originalPoints);
 }
 
 function draw() {
@@ -34,4 +47,22 @@ function split() {
 
 function average() {
 	state = 'average';
+}
+
+function generateShape(count, center, minRadius, maxRadius) {
+	console.log(count, center, minRadius, maxRadius);
+	if (count < 3) throw new Error("A shape needs at least 3 points.");
+	const angleStep = (Math.PI * 2) / count;
+
+	for (let i = 0; i < count; ++i) {
+		const angle = angleStep * (i + (Math.random() - 0.5) * 0.4);
+
+    // Random distance from the centre
+    const radius = minRadius + Math.random() * (maxRadius - minRadius);
+
+		points.push(createVector(
+			center.x + Math.cos(angle) * radius,
+			center.y + Math.sin(angle) * radius
+		));
+	}
 }
