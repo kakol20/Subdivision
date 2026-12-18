@@ -79,6 +79,7 @@ function draw() {
 
 		countInput.position(width - countInput.size().width - 10, rightLevel);
 		rightLevel += countInput.size().height + 5;
+		countInput.changed(reset);
 
 		modeSelect.position(width - modeSelect.size().width - 10, rightLevel);
 		rightLevel += modeSelect.size().height + 5;
