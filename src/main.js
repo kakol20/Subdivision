@@ -1,7 +1,5 @@
 let state = 'start';
 
-let weightsInput;
-
 let splitButton;
 let averageButton;
 let subdivideButton;
@@ -9,6 +7,9 @@ let resetButton;
 
 let countInput;
 let modeSelect;
+
+let weightsInput;
+let weightsSpan;
 
 const points = [];
 const newPoints = [];
@@ -36,6 +37,8 @@ async function setup() {
 
 	resetButton = createButton('Reset');
 	resetButton.mousePressed(reset);
+
+	weightsSpan = createSpan('Weights');
 
 	console.log(points);
 	weights.splice(0, weights.length, ...(weightsInput.value().split(',').map(Number)));
@@ -91,8 +94,13 @@ function draw() {
 		subdivideButton.position(10, leftLevel);
 		leftLevel += subdivideButton.size().height + 5;
 
-		weightsInput.position(10, leftLevel);
-		leftLevel += weightsInput.size().height + 10;
+		weightsInput.position(weightsSpan.size().width + 10 + 5, leftLevel);
+		weightsInput.size(100);
+		const weightsYLevel = (Math.max(weightsSpan.size().height, weightsInput.size().height) - 
+			Math.min(weightsSpan.size().height, weightsInput.size().height)) / 2;
+		weightsSpan.position(10, leftLevel + weightsYLevel);
+
+		leftLevel += Math.max(weightsSpan.size().height, weightsInput.size().height) + 10;
 
 		resetButton.position(10, leftLevel);
 
@@ -209,6 +217,7 @@ function reset() {
 		newPoints.length = 0;
 	} else {
 		generateShape(countInput.value(), createVector(width / 2, height / 2), minRadius, maxRadius);
+		// generateShape(countInput.value(), createVector(width / 2, height / 2), maxRadius, maxRadius);
 		state = 'start';
 	}
 
@@ -228,6 +237,7 @@ function generateShape(count, center, minRadius, maxRadius) {
 
 	for (let i = 0; i < count; ++i) {
 		const angle = angleStep * (i + (Math.random() - 0.5) * 0.4);
+		// const angle = angleStep * i;
 
 		// Random distance from the centre
 		const radius = minRadius + Math.random() * (maxRadius - minRadius);
