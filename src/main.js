@@ -1,52 +1,91 @@
 let state = 'start';
 
 let weightsInput;
+let countInput;
+
+let splitButton;
+let averageButton;
+let subdivideButton;
+let resetButton;
 
 const points = [];
 const newPoints = [];
 const originalPoints = [];
 const weights = [];
 
-function setup() {
+let positionCheck = 0;
+
+async function setup() {
 	createCanvas(windowWidth, windowHeight);
 	strokeJoin(ROUND);
 
-	let yLevel = 10;
-
-	let splitButton = createButton('Split');
-	splitButton.position(10, yLevel);
+	splitButton = createButton('Split');
 	splitButton.mousePressed(splitSolo);
-	yLevel += splitButton.height + 5
 
-	let averageButton = createButton('Average');
-	averageButton.position(10, yLevel);
+	averageButton = createButton('Average');
 	averageButton.mousePressed(averageSolo);
-	yLevel += averageButton.height + 5
 
-	let subdivideButton = createButton('Subdivide');
-	subdivideButton.position(10, yLevel);
+	subdivideButton = createButton('Subdivide');
 	subdivideButton.mousePressed(subdivide);
-	yLevel += subdivideButton.height + 5;
 
 	weightsInput = createInput('1, 1');
-	weightsInput.position(10, yLevel);
-	yLevel += weightsInput.height + 10;
 
-	let resetButton = createButton('Reset');
-	resetButton.position(10, yLevel);
+	resetButton = createButton('Reset');
 	resetButton.mousePressed(reset);
-	reset();
 
 	console.log(points);
 	weights.splice(0, weights.length, ...(weightsInput.value().split(',').map(Number)));
 	console.log(weights);
 
 	newPoints.splice(0, newPoints.length, ...points);
+
+	countInput = createInput(4, 'number');
+	countInput.attribute('max', 36);
+	countInput.attribute('min', 3);
+	countInput.attribute('step', 1);
+	// countInput.position(width - countInput.width, rightLevel);
+
+	console.log(countInput);
+
+	reset();
+
+	state = 'start';
+
+	positionCheck = countInput.size().width;
+	console.log(positionCheck);
 }
 
 let transitionStart = 0;
 let transitionEnd = 0;
+
 function draw() {
+	if (positionCheck !== countInput.size().width) {
+		console.log(countInput.size().width);
+
+		let rightLevel = 10;
+
+		countInput.position(width - countInput.size().width - 10, rightLevel);
+		rightLevel += countInput.size().height + 10;
+
+		let leftLevel = 10;
+
+		splitButton.position(10, leftLevel);
+		leftLevel += splitButton.size().height + 5;
+
+		averageButton.position(10, leftLevel);
+		leftLevel += averageButton.size().height + 5;
+
+		subdivideButton.position(10, leftLevel);
+		leftLevel += subdivideButton.size().height + 5;
+
+		weightsInput.position(10, leftLevel);
+		leftLevel += weightsInput.size().height + 10;
+
+		resetButton.position(10, leftLevel);
+
+		positionCheck = countInput.size().width;
+	}
+
 	if (state === 'start') {
 		background(28);
 
@@ -127,7 +166,7 @@ function subdivide() {
 function reset() {
 	const maxRadius = (Math.min(width, height) / 2) - 10;
 	const minRadius = maxRadius / 10;
-	generateShape(6, createVector(width / 2, height / 2), minRadius, maxRadius);
+	generateShape(countInput.value(), createVector(width / 2, height / 2), minRadius, maxRadius);
 
 	state = 'start';
 }
