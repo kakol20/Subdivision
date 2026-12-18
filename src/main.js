@@ -18,7 +18,7 @@ function setup() {
 
 	let averageButton = createButton('Average');
 	averageButton.position(10, yLevel);
-	averageButton.mousePressed(average);
+	averageButton.mousePressed(averageSolo);
 	yLevel += averageButton.height + 5
 
 	let subdivideButton = createButton('Subdivide');
@@ -66,25 +66,46 @@ function split() {
 		// A.splice(i + 1, 0, (current + next) / 2);
 		points.splice(i + 1, 0, p5.Vector.lerp(current, next, 0.5));
 	}
-	console.log(points);
+	// console.log(points);
+}
+
+function averageSolo() {
+	state = 'start';
+	average();
 }
 
 function average() {
 	// state = 'average';
 	weights.splice(0, weights.length, ...(weightsInput.value().split(',').map(Number)));
-	console.log(weights);
+	// console.log(weights);
+
+	const weightsMid = Math.round(weights.length / 2) - 1;
+	const weightsSum = weights.reduce((accumulator, currentValue) => accumulator + currentValue, 0);
+
+	const replace = [];
+	for (let i = 0; i < points.length; ++i) {
+		let sum = createVector(0, 0);
+		for (let j = 0; j < weights.length; ++j) {
+			const index = posMod((j - weightsMid) + i, points.length);
+
+			sum.add(p5.Vector.mult(points[index], weights[j]));
+		}
+		sum.div(weightsSum);
+		replace.push(sum.copy());
+	}
+	points.splice(0, points.length, ...replace);
 }
 
 function subdivide() {
+	state = 'start';
 	split();
 	average();
 }
 
-
 function reset() {
 	const maxRadius = (Math.min(width, height) / 2) - 10;
-	const minRadius = maxRadius / 2;
-	generateShape(4, createVector(width / 2, height / 2), minRadius, maxRadius);
+	const minRadius = maxRadius / 10;
+	generateShape(6, createVector(width / 2, height / 2), minRadius, maxRadius);
 
 	state = 'start';
 }
@@ -112,16 +133,15 @@ function generateShape(count, center, minRadius, maxRadius) {
 
 function drawOriginal() {
 	// #fdff64
-	stroke('#fdff64');
+	stroke('#fdff64C0');
 	strokeWeight(4);
+	noFill();
 
+	beginShape();
 	for (let i = 0; i < originalPoints.length; ++i) {
-		const next = (i + 1) % originalPoints.length;
-		line(
-			originalPoints[i].x, originalPoints[i].y,
-			originalPoints[next].x, originalPoints[next].y
-		);
+		vertex(originalPoints[i].x, originalPoints[i].y);
 	}
+	endShape(CLOSE);
 
 	ellipseMode(RADIUS);
 	fill('#fdff64');
@@ -137,24 +157,18 @@ function drawPoints(start = 0, end = 0) {
 	// #ae714f
 	stroke('#ae714f');
 	strokeWeight(2);
+	noFill();
 
 	const transition = [];
 	transition.splice(0, transition.length, ...points); // temporary no transition
 
+	beginShape();
 	for (let i = 0; i < transition.length; ++i) {
-		const next = (i + 1) % transition.length;
-		line(
-			transition[i].x, transition[i].y,
-			transition[next].x, transition[next].y
-		);
+		vertex(transition[i].x, transition[i].y);
 	}
+	endShape(CLOSE);
+}
 
-	ellipseMode(RADIUS);
-	fill('#ae714f');
-	strokeWeight(2);
-	stroke(0);
-
-	for (let i = 0; i < transition.length; ++i) {
-		circle(transition[i].x, transition[i].y, 7);
-	}
+function posMod(x, n) {
+  return ((x % n) + n) % n;
 }
