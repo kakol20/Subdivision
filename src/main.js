@@ -162,6 +162,11 @@ function splitSolo() {
 }
 
 function split() {
+	if (originalPoints.length < 3) {
+		state = 'idle';
+		return;
+	}
+
 	// state = 'split';
 	points.splice(0, points.length, ...newPoints);
 	const length = points.length;
@@ -181,6 +186,11 @@ function averageSolo() {
 }
 
 function average() {
+	if (originalPoints.length < 3) {
+		state = 'idle';
+		return;
+	}
+
 	// state = 'average';
 	weights.splice(0, weights.length, ...(weightsInput.value().split(',').map(Number)));
 	// console.log(weights);
