@@ -1,12 +1,14 @@
 let state = 'start';
 
 let weightsInput;
-let countInput;
 
 let splitButton;
 let averageButton;
 let subdivideButton;
 let resetButton;
+
+let countInput;
+let modeSelect;
 
 const points = [];
 const newPoints = [];
@@ -15,8 +17,10 @@ const weights = [];
 
 let positionCheck = 0;
 
+let cnv;
+
 async function setup() {
-	createCanvas(windowWidth, windowHeight);
+	cnv = createCanvas(windowWidth, windowHeight);
 	strokeJoin(ROUND);
 
 	splitButton = createButton('Split');
@@ -45,13 +49,19 @@ async function setup() {
 	countInput.attribute('step', 1);
 	// countInput.position(width - countInput.width, rightLevel);
 
+	modeSelect = createSelect();
+	modeSelect.option('Random');
+	modeSelect.option('Draw');
+	modeSelect.selected('Random');
+	modeSelect.changed(reset);
+
 	console.log(countInput);
 
 	reset();
 
 	state = 'start';
 
-	positionCheck = countInput.size().width;
+	positionCheck = modeSelect.size().width;
 	console.log(positionCheck);
 }
 
@@ -59,13 +69,16 @@ let transitionStart = 0;
 let transitionEnd = 0;
 
 function draw() {
-	if (positionCheck !== countInput.size().width) {
-		console.log(countInput.size().width);
+	if (positionCheck !== modeSelect.size().width) {
+		// console.log(countInput.size().width);
 
 		let rightLevel = 10;
 
 		countInput.position(width - countInput.size().width - 10, rightLevel);
-		rightLevel += countInput.size().height + 10;
+		rightLevel += countInput.size().height + 5;
+
+		modeSelect.position(width - modeSelect.size().width - 10, rightLevel);
+		rightLevel += modeSelect.size().height + 5;
 
 		let leftLevel = 10;
 
@@ -83,7 +96,7 @@ function draw() {
 
 		resetButton.position(10, leftLevel);
 
-		positionCheck = countInput.size().width;
+		positionCheck = modeSelect.size().width;
 	}
 
 	if (state === 'start') {
@@ -108,7 +121,30 @@ function draw() {
 			state = 'idle';
 			points.splice(0, points.length, ...newPoints);
 		}
+	} else if (state === 'fewPoints') {
+		background(28);
+		drawOriginal();
+		state = 'idle';
 	}
+}
+
+function mouseClicked(event) {
+	if (event.target !== cnv.elt) {
+		return;
+	}
+
+	if (modeSelect.selected() !== 'Draw') return;
+
+	originalPoints.push(createVector(mouseX, mouseY));
+	points.splice(0, points.length, ...originalPoints);
+	newPoints.splice(0, newPoints.length, ...originalPoints);
+
+	if (originalPoints.length >= 3) {
+		state = 'start';
+	} else {
+		state = 'fewPoints';
+	}
+
 }
 
 function splitSolo() {
@@ -166,9 +202,23 @@ function subdivide() {
 function reset() {
 	const maxRadius = (Math.min(width, height) / 2) - 10;
 	const minRadius = maxRadius / 10;
-	generateShape(countInput.value(), createVector(width / 2, height / 2), minRadius, maxRadius);
 
-	state = 'start';
+	if (modeSelect.selected() === 'Draw') {
+		points.length = 0;
+		originalPoints.length = 0;
+		newPoints.length = 0;
+	} else {
+		generateShape(countInput.value(), createVector(width / 2, height / 2), minRadius, maxRadius);
+		state = 'start';
+	}
+
+	if (originalPoints.length >= 3) {
+		state = 'start';
+	} else {
+		state = 'idle';
+		background(28);
+	}
+
 }
 
 function generateShape(count, center, minRadius, maxRadius) {
